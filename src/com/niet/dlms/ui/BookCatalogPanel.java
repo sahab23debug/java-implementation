@@ -16,8 +16,10 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -39,6 +41,8 @@ public class BookCatalogPanel extends JPanel implements Refreshable {
     private final User currentUser;
     private final Runnable onCatalogChanged;
     private final JTextField searchField;
+    private final JComboBox<String> categoryFilter;
+    private final JComboBox<String> sortCombo;
     private final DefaultTableModel tableModel;
     private final JTable catalogTable;
 
@@ -62,14 +66,21 @@ public class BookCatalogPanel extends JPanel implements Refreshable {
         JLabel searchLabel = new JLabel("Quick Search");
         searchLabel.setFont(Theme.FONT_SUBTITLE);
         searchLabel.setForeground(Theme.TEXT_MUTED);
-        searchField = new JTextField(18);
+        searchField = new JTextField(14);
         Theme.styleInput(searchField);
+        categoryFilter = new JComboBox<>(new String[]{"All", "Java Programming", "Software Engineering"});
+        sortCombo = new JComboBox<>(new String[]{"Sort: Title", "Sort: Author", "Sort: Book ID", "Sort: Available"});
+        categoryFilter.addActionListener(e -> refresh());
+        sortCombo.addActionListener(e -> refresh());
+
         Theme.SoftButton searchBtn = new Theme.SoftButton("Search", Theme.ACCENT, Theme.ACCENT_HOVER, 10);
         searchBtn.addActionListener(e -> refresh());
         searchField.addActionListener(e -> refresh());
 
         searchGroup.add(searchLabel);
         searchGroup.add(searchField);
+        searchGroup.add(categoryFilter);
+        searchGroup.add(sortCombo);
         searchGroup.add(searchBtn);
         topBar.add(searchGroup, BorderLayout.WEST);
 
@@ -287,7 +298,19 @@ public class BookCatalogPanel extends JPanel implements Refreshable {
     @Override
     public void refresh() {
         tableModel.setRowCount(0);
-        List<Book> books = inventoryService.searchCatalog(searchField.getText(), "All");
+        String selectedCategory = categoryFilter != null
+                ? String.valueOf(categoryFilter.getSelectedItem())
+                : "All";
+        List<Book> books = new ArrayList<>(inventoryService.searchCatalog(searchField.getText(), selectedCategory));
+
+        String sortOption = sortCombo != null ? String.valueOf(sortCombo.getSelectedItem()) : "Sort: Title";
+        switch (sortOption) {
+            case "Sort: Author" -> books.sort(Comparator.comparing(Book::getAuthor));
+            case "Sort: Book ID" -> books.sort(Comparator.comparing(Book::getBookId));
+            case "Sort: Available" -> books.sort(Comparator.comparingInt(Book::getAvailableCopies).reversed());
+            default -> books.sort(Comparator.comparing(Book::getTitle));
+        }
+
         for (Book b : books) {
             String qty = b.getAvailableCopies() + " / " + b.getTotalCopies();
             String status = b.getAvailableCopies() > 0 ? "AVAILABLE" : "ISSUED";

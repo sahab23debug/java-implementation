@@ -13,7 +13,6 @@ public class FineRecord implements Serializable {
     private String transactionId;
     private String userId;
     private double amount;
-    private boolean paid;
     private LocalDate assessedDate;
 
     public FineRecord(String fineId, String transactionId, String userId, double amount, LocalDate assessedDate) {
@@ -22,34 +21,6 @@ public class FineRecord implements Serializable {
         this.userId = userId;
         this.amount = amount;
         this.assessedDate = assessedDate;
-        this.paid = false;
     }
 
-    public String getFineId() {
-        return fineId;
-    }
-
-    public String getTransactionId() {
-        return transactionId;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public double getAmount() {
-        return amount;
-    }
-
-    public boolean isPaid() {
-        return paid;
-    }
-
-    public void setPaid(boolean paid) {
-        this.paid = paid;
-    }
-
-    public LocalDate getAssessedDate() {
-        return assessedDate;
-    }
 }

@@ -113,6 +113,7 @@ public class MainDashboard extends JFrame {
                 store, transactionService, currentUser, this::refreshMetrics);
         DigitalResourcePanel digitalPanel = new DigitalResourcePanel(store);
         UserManagementPanel usersPanel = new UserManagementPanel(store, transactionService);
+        ReportsPanel reportsPanel = new ReportsPanel(store, inventoryService, transactionService);
 
         registerCard("Dashboard", dashboardHome, () -> {
             refreshMetrics();
@@ -122,7 +123,7 @@ public class MainDashboard extends JFrame {
         registerCard("Issue/Return", transactionPanel, transactionPanel);
         registerCard("Digital Hub", digitalPanel, digitalPanel);
         registerCard("Users Log", usersPanel, usersPanel);
-        registerCard("Reports", createPlaceholderPanel("Reports & CSV Export"), null);
+        registerCard("Reports", reportsPanel, reportsPanel);
 
         add(contentPanel, BorderLayout.CENTER);
         cardLayout.show(contentPanel, "Dashboard");
@@ -159,7 +160,7 @@ public class MainDashboard extends JFrame {
         boolean isStudent = currentUser instanceof StudentUser;
         metricsGrid.add(createMetricCard("Total Books", totalBooksValueLabel));
         metricsGrid.add(createMetricCard(isStudent ? "My Issued Books" : "Active Issues", activeIssuesValueLabel));
-        metricsGrid.add(createMetricCard(isStudent ? "My Pending Requests" : "Pending Requests", pendingRequestsValueLabel));
+        metricsGrid.add(createMetricCard(isStudent ? "My Pending Requests" : "Overdue Log", pendingRequestsValueLabel));
         metricsGrid.add(createMetricCard(isStudent ? "My Fine Counter" : "Total Fines", fineCounterValueLabel));
 
         refreshMetrics();
@@ -177,10 +178,16 @@ public class MainDashboard extends JFrame {
                 .filter(t -> isAdmin || t.getUserId().equals(currentUser.getUserId()))
                 .filter(t -> t.getStatus() == TransactionStatus.ISSUED || t.getStatus() == TransactionStatus.OVERDUE)
                 .count();
-        long pendingRequests = store.getTransactions().stream()
-                .filter(t -> isAdmin || t.getUserId().equals(currentUser.getUserId()))
-                .filter(t -> t.getStatus() == TransactionStatus.REQUESTED)
-                .count();
+        long thirdMetricCount = isAdmin
+                ? store.getTransactions().stream()
+                        .filter(t -> t.getStatus() == TransactionStatus.OVERDUE
+                                || (t.getStatus() == TransactionStatus.ISSUED
+                                && t.getDueDate() != null && java.time.LocalDate.now().isAfter(t.getDueDate())))
+                        .count()
+                : store.getTransactions().stream()
+                        .filter(t -> t.getUserId().equals(currentUser.getUserId()))
+                        .filter(t -> t.getStatus() == TransactionStatus.REQUESTED)
+                        .count();
 
         double fineValue = (currentUser instanceof StudentUser)
                 ? transactionService.getStudentFineCounter(currentUser.getUserId())
@@ -188,7 +195,7 @@ public class MainDashboard extends JFrame {
 
         totalBooksValueLabel.setText(String.valueOf(inventoryService.getTotalBookCount()));
         activeIssuesValueLabel.setText(String.valueOf(activeIssues));
-        pendingRequestsValueLabel.setText(String.valueOf(pendingRequests));
+        pendingRequestsValueLabel.setText(String.valueOf(thirdMetricCount));
         fineCounterValueLabel.setText(String.format("Rs. %.2f", fineValue));
     }
 
@@ -208,18 +215,4 @@ public class MainDashboard extends JFrame {
         return card;
     }
 
-    private JPanel createPlaceholderPanel(String titleText) {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Theme.BG_BASE);
-        panel.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
-        Theme.RoundedPanel card = new Theme.RoundedPanel(16, Theme.BG_SURFACE, Theme.BORDER_SUBTLE);
-        card.setLayout(new BorderLayout());
-        card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
-        JLabel label = new JLabel(titleText + " (Layout Placeholder)");
-        label.setForeground(Theme.TEXT_PRIMARY);
-        label.setFont(Theme.FONT_TITLE);
-        card.add(label, BorderLayout.NORTH);
-        panel.add(card, BorderLayout.NORTH);
-        return panel;
-    }
 }

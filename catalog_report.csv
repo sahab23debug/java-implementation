@@ -1,0 +1,6 @@
+Book ID,Title,Author,Category,ISBN,Total Copies,Available Copies
+BK-1042,Core Java Volume I,Cay Horstmann,Java Programming,978-0137673629,5,5
+BK-1088,Java: The Complete Reference,Herbert Schildt,Java Programming,978-1260463415,3,3
+BK-1105,Effective Java,Joshua Bloch,Software Engineering,978-0134685991,4,4
+BK-1120,Head First Java,Kathy Sierra,Java Programming,978-1491910771,4,4
+BK-1145,Java Concurrency in Practice,Brian Goetz,Java Programming,978-0321349606,2,2

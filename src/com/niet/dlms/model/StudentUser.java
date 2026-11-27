@@ -26,12 +26,6 @@ public class StudentUser extends User {
         }
     }
 
-    public void payFine(double amount) {
-        if (amount > 0) {
-            this.fineBalance = Math.max(0.0, this.fineBalance - amount);
-        }
-    }
-
     @Override
     public boolean canPerformAction(ActionType action) {
         return action == ActionType.ISSUE_BOOK || action == ActionType.RETURN_BOOK;

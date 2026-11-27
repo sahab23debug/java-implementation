@@ -60,6 +60,10 @@ public class DataPersistenceManager {
                 new Book("BK-1088", "Java: The Complete Reference", "Herbert Schildt", "Java Programming", "978-1260463415", 3));
         store.getBooksMap().put("BK-1105",
                 new Book("BK-1105", "Effective Java", "Joshua Bloch", "Software Engineering", "978-0134685991", 4));
+        store.getBooksMap().put("BK-1120",
+                new Book("BK-1120", "Head First Java", "Kathy Sierra", "Java Programming", "978-1491910771", 4));
+        store.getBooksMap().put("BK-1145",
+                new Book("BK-1145", "Java Concurrency in Practice", "Brian Goetz", "Java Programming", "978-0321349606", 2));
 
         store.getDigitalResourcesMap().put("DR-3001",
                 new DigitalResource("DR-3001", "Oracle Java Documentation", "Oracle", "Java Programming", "Web Guide",

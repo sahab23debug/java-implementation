@@ -63,10 +63,6 @@ public class Transaction implements Serializable {
         return loanDays;
     }
 
-    public void setLoanDays(int loanDays) {
-        this.loanDays = loanDays;
-    }
-
     public LocalDate getIssueDate() {
         return issueDate;
     }
@@ -89,10 +85,6 @@ public class Transaction implements Serializable {
 
     public void setReturnDate(LocalDate returnDate) {
         this.returnDate = returnDate;
-    }
-
-    public double getFineAmount() {
-        return fineAmount;
     }
 
     public void setFineAmount(double fineAmount) {
